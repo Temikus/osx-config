@@ -42,6 +42,9 @@ defaults write com.apple.finder FXDefaultSearchScope -string "SCcf"
 # Disable the warning when changing a file extension
 defaults write com.apple.finder FXEnableExtensionChangeWarning -bool false
 
+# Permanently delete items after 30 days in the Bin
+defaults write com.apple.finder FXRemoveOldTrashItems -bool true
+
 # Avoid creating .DS_Store files on network or USB volumes
 defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
 defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
@@ -65,6 +68,23 @@ defaults write com.apple.dock minimize-to-application -bool true
 
 # No gaps between tiled windows
 defaults write com.apple.WindowManager EnableTiledWindowMargins -bool false
+
+###############################################################################
+# Power (desktops)                                                            #
+###############################################################################
+
+# hw.model is "MacNN,N" on Apple silicon, so match the marketing name instead
+case "$(system_profiler SPHardwareDataType | awk -F': ' '/Model Name/ {print $2}')" in
+    "Mac mini"|"Mac Studio")
+        # Prevent automatic sleeping when the display is off
+        sudo pmset -a sleep 0
+
+        # High Power energy mode (0 = automatic, 1 = low, 2 = high). Not all models have it.
+        if pmset -g cap | grep -qw highpowermode; then
+            sudo pmset -a powermode 2
+        fi
+        ;;
+esac
 
 ###############################################################################
 # TimeMachine                                                                 #
